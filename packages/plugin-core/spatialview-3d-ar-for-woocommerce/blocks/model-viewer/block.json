@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "spatialview/model-viewer",
+  "version": "1.0.0",
+  "title": "SpatialView 3D & AR Viewer",
+  "category": "media",
+  "icon": "format-gallery",
+  "description": "Display an interactive poster-first 3D model with native mobile AR placement.",
+  "keywords": ["3d", "ar", "glb", "usdz", "woocommerce", "model"],
+  "textdomain": "spatialview-3d-ar-for-woocommerce",
+  "supports": {
+    "html": false,
+    "align": ["wide", "full"]
+  },
+  "attributes": {
+    "glbUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "usdzUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "posterUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "title": {
+      "type": "string",
+      "default": "3D Product View"
+    },
+    "placement": {
+      "type": "string",
+      "default": "floor"
+    },
+    "arScale": {
+      "type": "string",
+      "default": "fixed"
+    },
+    "aspectRatio": {
+      "type": "string",
+      "default": "1 / 1"
+    },
+    "widthCm": {
+      "type": "number",
+      "default": 0
+    },
+    "heightCm": {
+      "type": "number",
+      "default": 0
+    },
+    "depthCm": {
+      "type": "number",
+      "default": 0
+    },
+    "swatchesJson": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "editorScript": "file:./editor.js",
+  "render": "file:./render.php"
+}

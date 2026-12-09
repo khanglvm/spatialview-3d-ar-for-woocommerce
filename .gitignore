@@ -1,0 +1,9 @@
+node_modules/
+packages/engine/dist/
+SPEC.md
+.DS_Store
+*.log
+*.tsbuildinfo
+coverage/
+.env
+.env.*
