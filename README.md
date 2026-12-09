@@ -4,7 +4,11 @@ SpatialView adds interactive 3D models and true-scale mobile AR to WooCommerce p
 
 ## Try the live demo
 
-Open a pre-seeded WordPress and WooCommerce store in your browser with one click:
+- 62-second launch film (YouTube): https://youtu.be/T5LrcCOngbQ
+- Live HTTPS product demo: https://demo.khangle.dev/product/modern-lounge-chair/
+- Studio store: https://store.khangle.dev
+
+Or open a pre-seeded WordPress and WooCommerce store in your browser with one click:
 
 [Launch SpatialView in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/khanglvm/spatialview-3d-ar-for-woocommerce/main/blueprints/woo-block-hpos-public.json)
 
