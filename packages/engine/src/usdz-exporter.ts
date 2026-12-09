@@ -1,15 +1,19 @@
 /**
- * SpatialUsdzExporter: KTX2-safe, vertical-wall-capable, Quick Look UV-compatible
- * runtime USDZ exporter for iOS AR Quick Look.
+ * SpatialUsdzExporter: KTX2-safe, strictly grounded, vertical-wall-capable,
+ * Quick Look UV-compatible runtime USDZ exporter for iOS AR Quick Look.
  *
- * Solves three verified @google/model-viewer v4.4.0 / Three.js r187 failure modes:
- *   1. Wires WebGLTextureUtils(renderer) before parseAsync() so KTX2 compressed textures export cleanly.
- *   2. Sets includeAnchoringProperties: true and planeAnchoring.alignment = 'vertical' for wall placement.
- *   3. Sets quickLookCompatible: true whenever tiled UVs are present (or explicitly requested).
- *   4. Tracks sceneDirty so static .usdz launches when untouched and live export runs after swatch swaps.
+ * Solves four verified @google/model-viewer v4.4.0 / Three.js r187 failure modes:
+ *   1. Decouples the exported model from <model-viewer>'s internal target/pivot centering offset
+ *      and strictly normalizes world bounds (floor: minY = 0.000, centerX/Z = 0; wall: maxZ = 0.000,
+ *      centerX/Y = 0) using a temporary wrapper restored cleanly in `finally` with zero visual jump.
+ *   2. Applies an optional metric scale guard when `expectedHeightMeters` deviates by > 5x
+ *      (e.g. cm/mm unit mistakes) while keeping exact 1:1 metric scale for authored models.
+ *   3. Wires WebGLTextureUtils(renderer) before parseAsync() so KTX2 compressed textures export cleanly.
+ *   4. Sets includeAnchoringProperties: true, planeAnchoring.alignment ('horizontal' | 'vertical'),
+ *      quickLookCompatible: true, and tracks sceneDirty for static vs live swatch-switched USDZ.
  */
 
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import * as WebGLTextureUtils from 'three/examples/jsm/utils/WebGLTextureUtils.js';
 
@@ -18,6 +22,7 @@ export interface SpatialUsdzExportOptions {
   arScale?: 'fixed' | 'auto';
   maxTextureSize?: number;
   quickLookCompatible?: boolean;
+  expectedHeightMeters?: number;
   filename?: string;
 }
 
@@ -29,6 +34,46 @@ export interface UsdzExportPayload {
   };
   maxTextureSize: number;
   quickLookCompatible: boolean;
+}
+
+export interface GroundingNormalizationResult {
+  scaleApplied: number;
+  offsetApplied: { x: number; y: number; z: number };
+  normalizedBounds: {
+    min: { x: number; y: number; z: number };
+    max: { x: number; y: number; z: number };
+  };
+}
+
+/**
+ * Computes exact world-space Box3 of visible meshes under `root`, mirroring
+ * USDZExporter's `onlyVisible: true` behavior so hidden helper/shadow planes
+ * cannot distort floor grounding or centering.
+ */
+export function computeVisibleBoundingBox(root: THREE.Object3D): THREE.Box3 {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const meshBox = new THREE.Box3();
+
+  const walk = (node: THREE.Object3D): void => {
+    if (!node.visible) return;
+    const mesh = node as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry) {
+      if (!mesh.geometry.boundingBox) {
+        mesh.geometry.computeBoundingBox();
+      }
+      if (mesh.geometry.boundingBox && !mesh.geometry.boundingBox.isEmpty()) {
+        meshBox.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+        box.union(meshBox);
+      }
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      walk(node.children[i]);
+    }
+  };
+
+  walk(root);
+  return box;
 }
 
 export function sceneHasTiledUvTransforms(root: THREE.Object3D): boolean {
@@ -88,6 +133,70 @@ export function buildUsdzExportOptions(
   };
 }
 
+/**
+ * Applies strict AR grounding & optional unit-error scale guard to a temporary
+ * identity wrapper group holding the target model/scene.
+ */
+function normalizeWrapperForAr(
+  wrapper: THREE.Group,
+  options: SpatialUsdzExportOptions
+): GroundingNormalizationResult {
+  const placement = options.placement === 'wall' ? 'wall' : 'floor';
+
+  wrapper.position.set(0, 0, 0);
+  wrapper.rotation.set(0, 0, 0);
+  wrapper.scale.set(1, 1, 1);
+  wrapper.updateMatrix();
+  wrapper.updateMatrixWorld(true);
+
+  let box = computeVisibleBoundingBox(wrapper);
+  if (box.isEmpty()) {
+    // Fallback to Three's standard Box3 if custom geometry lacks boundingBox
+    box = new THREE.Box3().setFromObject(wrapper);
+  }
+
+  let scaleApplied = 1;
+  if (!box.isEmpty()) {
+    const rawHeight = box.max.y - box.min.y;
+    const expected = options.expectedHeightMeters;
+    if (
+      typeof expected === 'number' &&
+      expected > 0 &&
+      rawHeight > 0 &&
+      (rawHeight > expected * 5 || rawHeight < expected / 5)
+    ) {
+      scaleApplied = expected / rawHeight;
+      wrapper.scale.setScalar(scaleApplied);
+      wrapper.updateMatrix();
+      wrapper.updateMatrixWorld(true);
+      box = computeVisibleBoundingBox(wrapper);
+    }
+
+    const center = box.getCenter(new THREE.Vector3());
+    if (placement === 'wall') {
+      wrapper.position.set(-center.x, -center.y, -box.max.z);
+    } else {
+      wrapper.position.set(-center.x, -box.min.y, -center.z);
+    }
+    wrapper.updateMatrix();
+    wrapper.updateMatrixWorld(true);
+  }
+
+  const finalBox = computeVisibleBoundingBox(wrapper);
+  return {
+    scaleApplied,
+    offsetApplied: {
+      x: wrapper.position.x,
+      y: wrapper.position.y,
+      z: wrapper.position.z,
+    },
+    normalizedBounds: {
+      min: { x: finalBox.min.x, y: finalBox.min.y, z: finalBox.min.z },
+      max: { x: finalBox.max.x, y: finalBox.max.y, z: finalBox.max.z },
+    },
+  };
+}
+
 export class SpatialUsdzExporter {
   private sceneDirty = false;
   private cachedBlobUrl: string | null = null;
@@ -129,10 +238,60 @@ export class SpatialUsdzExporter {
           renderer ?? undefined
         ),
     } as unknown as Parameters<USDZExporter['setTextureUtils']>[0]);
-    return exporter.parseAsync(
-      scene,
-      exportOpts as unknown as Parameters<USDZExporter['parseAsync']>[1]
-    );
+
+    // Decouple cleanly from any <model-viewer> parent transform (target/pivot)
+    // and restore synchronously inside `finally` so live WebGL rendering never jumps.
+    const originalParent = scene.parent;
+    const originalIndex = originalParent ? originalParent.children.indexOf(scene) : -1;
+    const originalMatrixAutoUpdate = scene.matrixAutoUpdate;
+    const originalPos = scene.position.clone();
+    const originalQuat = scene.quaternion.clone();
+    const originalScale = scene.scale.clone();
+    const originalMatrix = scene.matrix.clone();
+
+    const wrapper = new THREE.Group();
+    wrapper.name = 'SpatialViewGroundedRoot';
+
+    try {
+      // Reparent directly without dispatching scene-graph remove/add side-effects
+      if (originalParent && originalIndex !== -1) {
+        originalParent.children.splice(originalIndex, 1);
+      }
+      scene.parent = wrapper;
+      wrapper.children.push(scene);
+
+      // Ensure local matrix matches TRS before computing bounds and exporting
+      scene.updateMatrix();
+      normalizeWrapperForAr(wrapper, options);
+
+      return await exporter.parseAsync(
+        wrapper,
+        exportOpts as unknown as Parameters<USDZExporter['parseAsync']>[1]
+      );
+    } finally {
+      const idxInWrapper = wrapper.children.indexOf(scene);
+      if (idxInWrapper !== -1) {
+        wrapper.children.splice(idxInWrapper, 1);
+      }
+      scene.parent = originalParent;
+      if (originalParent) {
+        if (originalIndex >= 0 && originalIndex <= originalParent.children.length) {
+          originalParent.children.splice(originalIndex, 0, scene);
+        } else {
+          originalParent.children.push(scene);
+        }
+      }
+      scene.position.copy(originalPos);
+      scene.quaternion.copy(originalQuat);
+      scene.scale.copy(originalScale);
+      scene.matrix.copy(originalMatrix);
+      scene.matrixAutoUpdate = originalMatrixAutoUpdate;
+      if (originalParent) {
+        originalParent.updateMatrixWorld(true);
+      } else {
+        scene.updateMatrixWorld(true);
+      }
+    }
   }
 
   public async exportToBlobUrl(

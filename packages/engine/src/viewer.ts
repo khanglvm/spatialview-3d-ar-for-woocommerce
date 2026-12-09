@@ -45,11 +45,37 @@ interface ModelViewerElement extends HTMLElement {
 }
 
 const DEFAULT_SWATCH_COLORS: Record<string, string> = {
+  'cognac leather & walnut': '#7a462b',
+  'charcoal espresso & smoked oak': '#2b2d31',
+  'sage linen & natural oak': '#6f7f6d',
   'warm walnut': '#6a442a',
   'slate charcoal fabric': '#3b4048',
   'sage boucle': '#7d8f7b',
   'natural oak': '#c4a57b',
 };
+
+function resolveDefaultEnvironmentImageUrl(config: SpatialViewConfig): string {
+  const raw = config.environmentImageUrl;
+  if (raw) {
+    // @google/model-viewer routes Radiance HDR vs HDRJPG by raw URL suffix (`.hdr`);
+    // strip WordPress/CDN `?ver=...` query strings on `.hdr` paths so RGBELoader always runs.
+    try {
+      const parsed = new URL(raw, window.location.href);
+      if (parsed.pathname.toLowerCase().endsWith('.hdr') && parsed.search) {
+        parsed.search = '';
+        return parsed.toString();
+      }
+    } catch {
+      // Keep raw value
+    }
+    return raw;
+  }
+  try {
+    return new URL('./assets/studio-softbox.hdr', import.meta.url).href;
+  } catch {
+    return 'neutral';
+  }
+}
 
 function slugifyVariant(name: string): string {
   return name
@@ -175,7 +201,11 @@ export async function mountSpatialViewer(
   const mv = document.createElement('model-viewer') as ModelViewerElement;
   mv.src = config.glbUrl;
   if (config.usdzUrl) {
-    mv.setAttribute('ios-src', config.usdzUrl);
+    const iosSrcWithScale =
+      arScale === 'fixed' && !config.usdzUrl.includes('#')
+        ? `${config.usdzUrl}#allowsContentScaling=0`
+        : config.usdzUrl;
+    mv.setAttribute('ios-src', iosSrcWithScale);
   }
   mv.alt = `Interactive 3D model of ${config.title}`;
   mv.setAttribute('camera-controls', '');
@@ -184,9 +214,11 @@ export async function mountSpatialViewer(
   mv.setAttribute('ar-placement', placement);
   mv.setAttribute('ar-scale', arScale);
   mv.setAttribute('camera-orbit', initialOrbit);
-  mv.setAttribute('shadow-intensity', '0.85');
-  mv.setAttribute('environment-image', 'neutral');
-  mv.setAttribute('exposure', '1.0');
+  mv.setAttribute('tone-mapping', 'commerce');
+  mv.setAttribute('shadow-intensity', '1.0');
+  mv.setAttribute('shadow-softness', '0.85');
+  mv.setAttribute('environment-image', resolveDefaultEnvironmentImageUrl(config));
+  mv.setAttribute('exposure', '1.05');
   mv.setAttribute('interaction-prompt', 'none');
   mv.setAttribute('touch-action', 'pan-y');
   mv.setAttribute('reveal', 'auto');
@@ -498,9 +530,14 @@ export async function mountSpatialViewer(
 
       const { scene, renderer } = extractInternalThreeSceneAndRenderer(mv);
       if (scene) {
+        const expectedHeightMeters =
+          config.dimensions?.heightCm && config.dimensions.heightCm > 0
+            ? config.dimensions.heightCm / 100
+            : undefined;
         const blobUrl = await exporter.exportToBlobUrl(scene, renderer, {
           placement,
           arScale,
+          expectedHeightMeters,
         });
         exporter.launchQuickLookUrl(blobUrl, rootEl, { placement, arScale });
         rootEl.dispatchEvent(

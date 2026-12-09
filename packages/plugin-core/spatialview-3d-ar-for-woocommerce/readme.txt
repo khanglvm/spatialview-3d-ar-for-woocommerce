@@ -1,6 +1,6 @@
 === SpatialView 3D & AR for WooCommerce ===
 Contributors: spatialview
-Tags: 3d, ar, woocommerce, model-viewer, augmented-reality
+Tags: woocommerce, 3d, ar, augmented reality, 3d viewer
 Requires at least: 6.7
 Tested up to: 6.9
 Requires PHP: 7.4
@@ -14,7 +14,7 @@ Poster-first 3D model viewer and mobile AR for WooCommerce products and WordPres
 
 SpatialView 3D & AR for WooCommerce adds interactive 3D models and true-scale mobile augmented reality (iOS AR Quick Look, Android WebXR, Google Scene Viewer, and Desktop QR handoff) without harming Core Web Vitals.
 
-Key capabilities:
+= Included capabilities =
 
 * **Zero overhead on non-3D pages:** Loads 0 bytes of JavaScript and CSS on posts, pages, and products without an attached 3D model.
 * **Poster-first hydration (CLS = 0.00):** Reserves an exact aspect-ratio container with a lightweight WebP poster and a compact bootstrapper under 6 KB gzipped. The heavy 3D viewer chunk loads only when a shopper taps "View in 3D" or "View in Your Room".
@@ -39,6 +39,12 @@ No. `ConditionalEnqueuer` checks `_sv_has_3d` product metadata, block usage, and
 
 = Are external services used to generate QR codes or convert USDZ files? =
 No. Both SVG QR generation and runtime USDZ conversion run entirely inside the shopper's browser with zero external API calls.
+
+== Screenshots ==
+
+1. WooCommerce product page showing interactive 3D lounge chair with live PBR finish swatches, dimension ruler, and View in Your Room trigger.
+2. Mobile Safari storefront experience on iPhone with responsive 3D finish switching, cm and in ruler toggle, and iOS AR Quick Look launch.
+3. Desktop local SVG QR handoff modal encoding the shopper's active finish for instant phone camera scanning with zero external API calls.
 
 == Source Code and Build Instructions ==
 

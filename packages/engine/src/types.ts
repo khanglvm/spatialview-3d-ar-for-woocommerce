@@ -20,6 +20,7 @@ export interface SpatialViewConfig {
   glbUrl: string;
   usdzUrl?: string;
   posterUrl?: string;
+  environmentImageUrl?: string;
   placement?: 'floor' | 'wall';
   arScale?: 'fixed' | 'auto';
   aspectRatio?: string;

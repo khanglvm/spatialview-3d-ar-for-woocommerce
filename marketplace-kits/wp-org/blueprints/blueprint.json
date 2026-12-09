@@ -1,0 +1,57 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "meta": {
+    "title": "SpatialView 3D & AR for WooCommerce Live Preview",
+    "author": "Khangle Studio",
+    "description": "WordPress Playground Live Preview for SpatialView 3D & AR for WooCommerce with HPOS enabled, 3D products with PBR finish variants, and a non-3D control product."
+  },
+  "landingPage": "/product/modern-lounge-chair/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "phpExtensionBundles": [
+    "kitchen-sink"
+  ],
+  "features": {
+    "networking": true
+  },
+  "steps": [
+    {
+      "step": "login",
+      "username": "admin",
+      "password": "password"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "SpatialView 3D & AR Demo Store",
+        "permalink_structure": "/%postname%/"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "spatialview-3d-ar-for-woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; update_option('woocommerce_custom_orders_table_enabled', 'yes'); update_option('woocommerce_onboarding_profile', array('skipped' => true)); update_option('woocommerce_coming_soon', 'no'); flush_rewrite_rules(); $demo_base = 'https://raw.githubusercontent.com/khanglvm/spatialview-3d-ar-for-woocommerce/main/assets/demo-models/'; $chair = new WC_Product_Simple(); $chair->set_name('Mid-Century Sculpted Lounge Chair'); $chair->set_slug('modern-lounge-chair'); $chair->set_status('publish'); $chair->set_catalog_visibility('visible'); $chair->set_regular_price('890'); $chair->set_description('Molded walnut plywood shell with full-grain tufted leather cushions, three live PBR finishes, studio HDRI reflections, and true-to-scale floor-grounded AR.'); $chair->set_short_description('Molded walnut plywood shell with full-grain tufted leather cushions, three live PBR finishes, studio HDRI reflections, and true-to-scale floor-grounded AR.'); $chair->update_meta_data('_sv_has_3d', 'yes'); $chair->update_meta_data('_sv_glb_url', $demo_base . 'modern-lounge-chair.glb'); $chair->update_meta_data('_sv_poster_url', $demo_base . 'modern-lounge-chair-poster.webp'); $chair->update_meta_data('_sv_placement', 'floor'); $chair->update_meta_data('_sv_ar_scale', 'fixed'); $chair->update_meta_data('_sv_dimensions_json', wp_json_encode(array('widthCm' => 72.5, 'heightCm' => 84.0, 'depthCm' => 85.5))); $chair->update_meta_data('_sv_swatches_json', wp_json_encode(array(array('id' => 'cognac-leather-walnut', 'label' => 'Cognac & Walnut', 'variantName' => 'Cognac Leather & Walnut', 'color' => '#7a462b'), array('id' => 'charcoal-espresso-smoked-oak', 'label' => 'Charcoal & Smoked Oak', 'variantName' => 'Charcoal Espresso & Smoked Oak', 'color' => '#2b2d31'), array('id' => 'sage-linen-natural-oak', 'label' => 'Sage & Natural Oak', 'variantName' => 'Sage Linen & Natural Oak', 'color' => '#6f7f6d')))); $chair->save(); $art = new WC_Product_Simple(); $art->set_name('Framed Modernist Gallery Print'); $art->set_slug('framed-gallery-art'); $art->set_status('publish'); $art->set_regular_price('240'); $art->set_short_description('Natural oak gallery frame sized 50 x 70 cm for vertical wall AR placement.'); $art->update_meta_data('_sv_has_3d', 'yes'); $art->update_meta_data('_sv_glb_url', $demo_base . 'framed-gallery-art.glb'); $art->update_meta_data('_sv_poster_url', $demo_base . 'framed-gallery-art-poster.webp'); $art->update_meta_data('_sv_placement', 'wall'); $art->update_meta_data('_sv_ar_scale', 'fixed'); $art->update_meta_data('_sv_dimensions_json', wp_json_encode(array('widthCm' => 50, 'heightCm' => 70, 'depthCm' => 3.2))); $art->save(); $control = new WC_Product_Simple(); $control->set_name('Handwoven Linen Throw Blanket'); $control->set_slug('linen-throw-blanket'); $control->set_status('publish'); $control->set_regular_price('125'); $control->set_short_description('Standard non-3D control product verifying zero SpatialView asset enqueue.'); $control->save(); $block_attrs = wp_json_encode(array('title' => 'Framed Modernist Gallery Print', 'glbUrl' => $demo_base . 'framed-gallery-art.glb', 'posterUrl' => $demo_base . 'framed-gallery-art-poster.webp', 'placement' => 'wall', 'widthCm' => 50, 'heightCm' => 70, 'depthCm' => 3.2)); wp_insert_post(array('post_title' => 'Spatial Gallery Block Demo', 'post_name' => 'spatial-gallery', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '<!-- wp:spatialview/model-viewer ' . $block_attrs . ' /-->'));"
+    }
+  ]
+}

@@ -70,7 +70,9 @@ final class ConditionalEnqueuer {
 
 		$dist_url  = SPATIALVIEW_PLUGIN_URL . 'assets/dist/';
 		$dist_path = SPATIALVIEW_PLUGIN_DIR . 'assets/dist/';
-		$version   = SPATIALVIEW_VERSION;
+		$version   = file_exists( $dist_path . 'spatialview-bootstrap.js' )
+			? SPATIALVIEW_VERSION . '.' . (string) filemtime( $dist_path . 'spatialview-bootstrap.js' )
+			: SPATIALVIEW_VERSION;
 
 		if ( file_exists( $dist_path . 'spatialview.css' ) ) {
 			wp_enqueue_style(

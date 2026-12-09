@@ -37,19 +37,24 @@ final class StageRenderer {
 			? (string) $config['aspectRatio']
 			: '1 / 1';
 
+		$viewer_ver = file_exists( SPATIALVIEW_PLUGIN_DIR . 'assets/dist/spatialview-viewer.js' )
+			? (string) filemtime( SPATIALVIEW_PLUGIN_DIR . 'assets/dist/spatialview-viewer.js' )
+			: SPATIALVIEW_VERSION;
+
 		$payload = array(
-			'id'              => $id,
-			'productId'       => isset( $config['productId'] ) ? (int) $config['productId'] : 0,
-			'title'           => $title,
-			'glbUrl'          => $glb_url,
-			'usdzUrl'         => $usdz_url,
-			'posterUrl'       => $poster_url,
-			'placement'       => $placement,
-			'arScale'         => $ar_scale,
-			'aspectRatio'     => $aspect_ratio,
-			'autoHydrate'     => ! empty( $config['autoHydrate'] ),
-			'productUrl'      => isset( $config['productUrl'] ) ? esc_url_raw( (string) $config['productUrl'] ) : '',
-			'viewerModuleUrl' => SPATIALVIEW_PLUGIN_URL . 'assets/dist/spatialview-viewer.js',
+			'id'                  => $id,
+			'productId'           => isset( $config['productId'] ) ? (int) $config['productId'] : 0,
+			'title'               => $title,
+			'glbUrl'              => $glb_url,
+			'usdzUrl'             => $usdz_url,
+			'posterUrl'           => $poster_url,
+			'placement'           => $placement,
+			'arScale'             => $ar_scale,
+			'aspectRatio'         => $aspect_ratio,
+			'autoHydrate'         => ! empty( $config['autoHydrate'] ),
+			'productUrl'          => isset( $config['productUrl'] ) ? esc_url_raw( (string) $config['productUrl'] ) : '',
+			'viewerModuleUrl'     => SPATIALVIEW_PLUGIN_URL . 'assets/dist/spatialview-viewer.js?ver=' . rawurlencode( $viewer_ver ),
+			'environmentImageUrl' => SPATIALVIEW_PLUGIN_URL . 'assets/dist/assets/studio-softbox.hdr',
 		);
 
 		if ( ! empty( $config['dimensions'] ) && is_array( $config['dimensions'] ) ) {
