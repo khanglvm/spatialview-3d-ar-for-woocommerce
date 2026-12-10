@@ -78,8 +78,7 @@ final class GalleryBridge {
 
 		$stage_html = $this->render_for_product( $product );
 		if ( '' !== $stage_html ) {
-			// StageRenderer::render returns strictly escaped HTML.
-			echo '<div class="sv-woo-classic-stage">' . $stage_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo wp_kses( '<div class="sv-woo-classic-stage">' . $stage_html . '</div>', StageRenderer::allowed_html() );
 		}
 	}
 

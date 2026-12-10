@@ -174,17 +174,17 @@ final class ProductMetabox {
 		$glb_url    = isset( $_POST['_sv_glb_url'] ) ? esc_url_raw( wp_unslash( $_POST['_sv_glb_url'] ) ) : '';
 		$usdz_url   = isset( $_POST['_sv_usdz_url'] ) ? esc_url_raw( wp_unslash( $_POST['_sv_usdz_url'] ) ) : '';
 		$poster_url = isset( $_POST['_sv_poster_url'] ) ? esc_url_raw( wp_unslash( $_POST['_sv_poster_url'] ) ) : '';
-		$placement  = ( isset( $_POST['_sv_placement'] ) && 'wall' === wp_unslash( $_POST['_sv_placement'] ) ) ? 'wall' : 'floor';
-		$ar_scale   = ( isset( $_POST['_sv_ar_scale'] ) && 'auto' === wp_unslash( $_POST['_sv_ar_scale'] ) ) ? 'auto' : 'fixed';
+		$placement  = ( isset( $_POST['_sv_placement'] ) && 'wall' === sanitize_key( wp_unslash( $_POST['_sv_placement'] ) ) ) ? 'wall' : 'floor';
+		$ar_scale   = ( isset( $_POST['_sv_ar_scale'] ) && 'auto' === sanitize_key( wp_unslash( $_POST['_sv_ar_scale'] ) ) ) ? 'auto' : 'fixed';
 
 		$dims = array(
-			'widthCm'  => isset( $_POST['_sv_dim_width'] ) ? (float) wp_unslash( $_POST['_sv_dim_width'] ) : 0.0,
-			'heightCm' => isset( $_POST['_sv_dim_height'] ) ? (float) wp_unslash( $_POST['_sv_dim_height'] ) : 0.0,
-			'depthCm'  => isset( $_POST['_sv_dim_depth'] ) ? (float) wp_unslash( $_POST['_sv_dim_depth'] ) : 0.0,
+			'widthCm'  => isset( $_POST['_sv_dim_width'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['_sv_dim_width'] ) ) : 0.0,
+			'heightCm' => isset( $_POST['_sv_dim_height'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['_sv_dim_height'] ) ) : 0.0,
+			'depthCm'  => isset( $_POST['_sv_dim_depth'] ) ? (float) sanitize_text_field( wp_unslash( $_POST['_sv_dim_depth'] ) ) : 0.0,
 		);
 
-		$swatches_raw   = isset( $_POST['_sv_swatches_json'] ) ? wp_unslash( $_POST['_sv_swatches_json'] ) : '';
-		$swatches_clean = self::sanitize_swatches_json( (string) $swatches_raw );
+		$swatches_raw   = isset( $_POST['_sv_swatches_json'] ) ? sanitize_textarea_field( wp_unslash( $_POST['_sv_swatches_json'] ) ) : '';
+		$swatches_clean = self::sanitize_swatches_json( $swatches_raw );
 
 		$product->update_meta_data( '_sv_glb_url', $glb_url );
 		$product->update_meta_data( '_sv_usdz_url', $usdz_url );

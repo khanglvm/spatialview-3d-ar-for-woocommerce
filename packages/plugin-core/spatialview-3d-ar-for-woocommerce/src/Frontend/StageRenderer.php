@@ -109,4 +109,54 @@ final class StageRenderer {
 			$ar_svg
 		);
 	}
+
+	/**
+	 * Returns the wp_kses allowlist for stage HTML markup.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function allowed_html(): array {
+		return array(
+			'div'    => array(
+				'class'            => true,
+				'id'               => true,
+				'style'            => true,
+				'data-sv-config'   => true,
+				'data-sv-enhanced' => true,
+			),
+			'img'    => array(
+				'class'         => true,
+				'src'           => true,
+				'alt'           => true,
+				'width'         => true,
+				'height'        => true,
+				'decoding'      => true,
+				'fetchpriority' => true,
+			),
+			'button' => array(
+				'type'            => true,
+				'class'           => true,
+				'data-sv-hydrate' => true,
+			),
+			'span'   => array(
+				'class' => true,
+			),
+			'svg'    => array(
+				'xmlns'           => true,
+				'width'           => true,
+				'height'          => true,
+				'viewbox'         => true,
+				'fill'            => true,
+				'stroke'          => true,
+				'stroke-width'    => true,
+				'stroke-linecap'  => true,
+				'stroke-linejoin' => true,
+				'aria-hidden'     => true,
+				'focusable'       => true,
+			),
+			'path'   => array(
+				'd' => true,
+			),
+		);
+	}
 }

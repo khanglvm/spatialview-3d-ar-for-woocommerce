@@ -1,16 +1,17 @@
 <?php
 /**
  * Plugin Name:       SpatialView 3D & AR for WooCommerce
- * Plugin URI:        https://spatialview.dev/woocommerce
- * Description:       Poster-first 3D model viewer and native mobile AR (iOS Quick Look, Android WebXR, Desktop QR handoff) for WooCommerce products and WordPress blocks with zero overhead on non-3D pages.
+ * Plugin URI:        https://github.com/khanglvm/spatialview-3d-ar-for-woocommerce
+ * Description:       Poster-first 3D model viewer and mobile AR for WooCommerce products and WordPress blocks with zero bytes loaded on non-3D pages.
  * Version:           1.0.0
  * Requires at least: 6.7
  * Requires PHP:      7.4
- * Author:            SpatialView
+ * Requires Plugins:  woocommerce
+ * Author:            Khang Le
+ * Author URI:        https://github.com/khanglvm
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       spatialview-3d-ar-for-woocommerce
- * Domain Path:       /languages
  * WC requires at least: 9.0
  * WC tested up to:   10.5
  *

@@ -1,8 +1,8 @@
 === SpatialView 3D & AR for WooCommerce ===
-Contributors: spatialview
+Contributors: khanglvm
 Tags: woocommerce, 3d, ar, augmented reality, 3d viewer
 Requires at least: 6.7
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPL-3.0-or-later
@@ -25,6 +25,14 @@ SpatialView 3D & AR for WooCommerce adds interactive 3D models and true-scale mo
 * **Strict binary upload security:** Validates `.glb` magic bytes, declared length, and self-contained JSON chunks (rejecting external URIs and active data URIs), and validates `.usdz` uncompressed `CM_STORE` archives with `PXR-USDC` or `#usda 1.0` headers.
 * **WooCommerce HPOS and Block Themes:** Declares compatibility with WooCommerce High-Performance Order Storage (`custom_order_tables`) and `cart_checkout_blocks`, integrating cleanly with both Block Product Galleries and Classic themes plus the standalone `spatialview/model-viewer` Gutenberg block.
 
+= Source Code and Build Instructions =
+
+The compiled frontend JavaScript and CSS bundles in `assets/dist/` are built from human-readable TypeScript and CSS source code publicly available at [GitHub](https://github.com/khanglvm/spatialview-3d-ar-for-woocommerce) (`packages/engine/src/`). To reproduce the production build from source:
+
+`pnpm install && pnpm build`
+
+Bundled third-party libraries (all GPL-3.0-compatible, self-hosted with zero external CDN requests): Three.js (MIT), Google Model Viewer (Apache-2.0), Draco (Apache-2.0), and Basis Universal (Apache-2.0).
+
 == Installation ==
 
 1. Upload the `spatialview-3d-ar-for-woocommerce` folder to `/wp-content/plugins/` or install the ZIP via Plugins > Add New.
@@ -45,10 +53,6 @@ No. Both SVG QR generation and runtime USDZ conversion run entirely inside the s
 1. WooCommerce product page showing interactive 3D lounge chair with live PBR finish swatches, dimension ruler, and View in Your Room trigger.
 2. Mobile Safari storefront experience on iPhone with responsive 3D finish switching, cm and in ruler toggle, and iOS AR Quick Look launch.
 3. Desktop local SVG QR handoff modal encoding the shopper's active finish for instant phone camera scanning with zero external API calls.
-
-== Source Code and Build Instructions ==
-
-The unminified TypeScript source for the frontend viewer (`packages/engine/src/`) is distributed alongside this plugin. Rebuild production assets with `pnpm install && pnpm build`.
 
 == Changelog ==
 

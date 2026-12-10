@@ -57,8 +57,7 @@ if ( '' === $stage_html ) {
 	return;
 }
 
-printf(
-	'<div %1$s>%2$s</div>',
-	get_block_wrapper_attributes(), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	$stage_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+echo wp_kses(
+	sprintf( '<div %1$s>%2$s</div>', get_block_wrapper_attributes(), $stage_html ),
+	StageRenderer::allowed_html()
 );
